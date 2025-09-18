@@ -25,25 +25,49 @@ export interface GetContactsParams {
   category?: string;
   city?: string;
   country?: string;
-  [key: string]: string | undefined;
+  sort?: string;
+  page?: number;
+  limit?: number;
+  [key: string]: string | number | undefined;
+}
+
+interface PaginatedResponse<T> {
+  data: T[];
+  pagination: {
+    total: number;
+    totalPages: number;
+    currentPage: number;
+    pageSize: number;
+    hasNextPage: boolean;
+    hasPreviousPage: boolean;
+  };
 }
 
 export const getContacts = async (params: GetContactsParams = {}) => {
+  // Set default pagination if not provided
+  const page = params.page || 1;
+  const limit = params.limit || 10;
+  
   // Transform params to match backend expectations
-  const { search, ...rest } = params;
+  const { search, sort, ...rest } = params;
   const searchParams: Record<string, string> = {};
+  
+  // Add pagination parameters
+  searchParams.page = page.toString();
+  searchParams.limit = limit.toString();
   
   // Add individual search parameters
   if (search) searchParams.search = search;
+  if (sort) searchParams.sort = sort;
   
   // Add other filters
   Object.entries(rest).forEach(([key, value]) => {
     if (value !== undefined && value !== '') {
-      searchParams[key] = value;
+      searchParams[key] = value.toString();
     }
   });
 
-  const response = await apiClient.get<Contact[]>('/contacts', { 
+  const response = await apiClient.get<PaginatedResponse<Contact>>('/contacts', { 
     params: searchParams,
     paramsSerializer: (params) => {
       return Object.entries(params)
@@ -51,6 +75,7 @@ export const getContacts = async (params: GetContactsParams = {}) => {
         .join('&');
     }
   });
+  
   return response.data;
 };
 

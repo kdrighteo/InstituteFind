@@ -4,7 +4,12 @@ import { Contact } from '../models/contact.model';
 
 export const getContacts = async (req: Request, res: Response) => {
   try {
-    const { search, category, city, country } = req.query;
+    const { search, category, city, country, page = '1', limit = '10' } = req.query;
+    
+    // Convert page and limit to numbers
+    const pageNum = parseInt(page as string, 10);
+    const limitNum = parseInt(limit as string, 10);
+    const offset = (pageNum - 1) * limitNum;
     
     const where: any = {};
     
@@ -23,8 +28,31 @@ export const getContacts = async (req: Request, res: Response) => {
     if (city) where.city = { [Op.like]: `%${city}%` };
     if (country) where.country = { [Op.like]: `%${country}%` };
     
-    const contacts = await Contact.findAll({ where });
-    res.json(contacts);
+    // Get total count for pagination
+    const total = await Contact.count({ where });
+    
+    // Get paginated results
+    const contacts = await Contact.findAll({ 
+      where,
+      limit: limitNum,
+      offset,
+      order: [['name', 'ASC']] // Optional: sort by name
+    });
+    
+    // Calculate total pages
+    const totalPages = Math.ceil(total / limitNum);
+    
+    res.json({
+      data: contacts,
+      pagination: {
+        total,
+        totalPages,
+        currentPage: pageNum,
+        pageSize: limitNum,
+        hasNextPage: pageNum < totalPages,
+        hasPreviousPage: pageNum > 1
+      }
+    });
   } catch (error) {
     console.error('Error fetching contacts:', error);
     res.status(500).json({ error: 'Failed to fetch contacts' });

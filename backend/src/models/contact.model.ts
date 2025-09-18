@@ -53,33 +53,33 @@ export class Contact extends Model<Contact> {
       isEmail: true,
     },
   })
-  emailAddress?: string;
+  declare emailAddress: string | null;
 
   @Column({
     type: DataType.STRING,
     allowNull: true,
   })
-  website?: string;
+  declare website: string | null;
 
   @Column({
     type: DataType.TEXT,
     allowNull: true,
     field: 'physical_address',
   })
-  physicalAddress?: string;
+  declare physicalAddress: string | null;
 
   @Column({
     type: DataType.TEXT,
     allowNull: true,
   })
-  notes?: string;
+  declare notes: string | null;
 
   // SQLite doesn't support TSVECTOR type, using TEXT instead
   @Column({
     type: DataType.TEXT,
     allowNull: true,
   })
-  searchVector?: string;
+  declare searchVector: string | null;
 
   @Column({
     type: DataType.DATE,

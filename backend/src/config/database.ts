@@ -9,7 +9,15 @@ const isTest = process.env.NODE_ENV === 'test';
 const isProduction = process.env.NODE_ENV === 'production';
 
 // For SQLite
-const DB_PATH = path.resolve(__dirname, '../../', process.env.DB_STORAGE || 'database.sqlite');
+const DB_PATH = path.resolve(__dirname, '../../database/database.sqlite');
+
+// Ensure the database directory exists
+const DB_DIR = path.dirname(DB_PATH);
+import fs from 'fs';
+if (!fs.existsSync(DB_DIR)) {
+  fs.mkdirSync(DB_DIR, { recursive: true });
+  console.log(`Created database directory at: ${DB_DIR}`);
+}
 
 const sequelize = new Sequelize({
   database: 'institutefind',
