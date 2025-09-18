@@ -115,25 +115,14 @@ const HomePage = () => {
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-gray-50 via-blue-50 to-gray-100">
-      {/* Hero Section */}
-      <div className={`relative bg-gradient-to-br from-blue-600 via-blue-700 to-indigo-800 text-white pt-24 pb-16 md:pt-32 md:pb-24 transition-all duration-500 ${isScrolled ? 'pt-32' : ''} overflow-hidden`}>
-        {/* Animated background elements */}
-        <div className="absolute inset-0 overflow-hidden opacity-15">
-          <div className="absolute -top-20 -left-20 w-[32rem] h-[32rem] bg-blue-400/30 rounded-full mix-blend-multiply filter blur-3xl animate-blob"></div>
-          <div className="absolute top-1/4 -right-20 w-[32rem] h-[32rem] bg-purple-400/30 rounded-full mix-blend-multiply filter blur-3xl animate-blob animation-delay-2000"></div>
-          <div className="absolute -bottom-20 left-1/4 w-[32rem] h-[32rem] bg-indigo-500/30 rounded-full mix-blend-multiply filter blur-3xl animate-blob animation-delay-4000"></div>
-        </div>
-        <div className="container mx-auto px-4">
-          <div className="max-w-4xl mx-auto text-center">
-            <h1 className="text-4xl md:text-6xl font-extrabold mb-6 leading-tight bg-clip-text text-transparent bg-gradient-to-r from-white to-blue-100">
-              Discover & Connect with Top African Institutions
-            </h1>
-            <p className="text-lg md:text-xl text-blue-100 mb-8 max-w-3xl mx-auto">
-              Find and connect with leading hotels, banks, universities, and businesses across Africa. Your gateway to professional networking and collaboration.
-            </p>
+      {/* Search Header */}
+      <div className="bg-white shadow-sm">
+        <div className="container mx-auto px-4 py-8">
+          <div className="max-w-5xl mx-auto">
+            <h1 className="text-3xl font-bold text-gray-900 mb-6">African Institutions Directory</h1>
             
             {/* Search Bar */}
-            <form onSubmit={handleSearch} className="max-w-2xl mx-auto">
+            <form onSubmit={handleSearch} className="mb-6">
               <div className="relative">
                 <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
                   <FiSearch className="h-5 w-5 text-gray-400" />
@@ -142,13 +131,13 @@ const HomePage = () => {
                   type="text"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  className="block w-full pl-10 pr-3 py-4 border border-transparent rounded-lg bg-white/10 backdrop-blur-sm text-white placeholder-blue-200 focus:outline-none focus:ring-2 focus:ring-white focus:ring-offset-2 focus:ring-offset-blue-700 transition-all duration-200"
+                  className="block w-full pl-10 pr-3 py-3 border border-gray-300 rounded-lg bg-white text-gray-900 placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all duration-200"
                   placeholder="Search for hotels, banks, universities..."
                 />
                 <button
                   type="button"
                   onClick={() => setShowFilters(!showFilters)}
-                  className="absolute right-2 top-1/2 transform -translate-y-1/2 flex items-center px-4 py-2 rounded-md text-sm font-medium text-blue-700 bg-white hover:bg-blue-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition-colors"
+                  className="absolute right-2 top-1/2 transform -translate-y-1/2 flex items-center px-4 py-2 rounded-md text-sm font-medium text-gray-700 bg-gray-100 hover:bg-gray-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition-colors"
                 >
                   <FiFilter className="mr-2 h-4 w-4" />
                   Filters
@@ -158,10 +147,10 @@ const HomePage = () => {
               
               {/* Advanced Filters */}
               {showFilters && (
-                <div className="mt-4 bg-white/10 backdrop-blur-sm p-4 rounded-lg text-left">
+                <div className="mt-4 bg-gray-50 p-4 rounded-lg border border-gray-200">
                   <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                     <div>
-                      <label htmlFor="category" className="block text-sm font-medium text-blue-100 mb-1">Category</label>
+                      <label htmlFor="category" className="block text-sm font-medium text-gray-700 mb-1">Category</label>
                       <select
                         id="category"
                         value={selectedCategory}
@@ -177,7 +166,7 @@ const HomePage = () => {
                       </select>
                     </div>
                     <div>
-                      <label htmlFor="location" className="block text-sm font-medium text-blue-100 mb-1">City</label>
+                      <label htmlFor="location" className="block text-sm font-medium text-gray-700 mb-1">City</label>
                       <input
                         type="text"
                         id="location"
@@ -188,7 +177,7 @@ const HomePage = () => {
                       />
                     </div>
                     <div>
-                      <label htmlFor="country" className="block text-sm font-medium text-blue-100 mb-1">Country</label>
+                      <label htmlFor="country" className="block text-sm font-medium text-gray-700 mb-1">Country</label>
                       <select
                         id="country"
                         value={countryFilter}
@@ -210,7 +199,7 @@ const HomePage = () => {
                       <button
                         type="button"
                         onClick={clearFilters}
-                        className="text-sm font-medium text-blue-100 hover:text-white transition-colors"
+                        className="text-sm font-medium text-blue-600 hover:text-blue-800 transition-colors"
                       >
                         Clear all filters
                       </button>
@@ -224,20 +213,23 @@ const HomePage = () => {
       </div>
 
       {/* Main Content */}
-      <div className="container mx-auto px-4 py-12">
+      <div className="container mx-auto px-4 py-8">
         {/* Results Section */}
         <div className="mb-8">
           <div className="flex flex-col md:flex-row md:items-center md:justify-between mb-6">
             <h2 className="text-2xl font-bold text-gray-900">
               {searchQuery || selectedCategory || locationFilter || countryFilter 
                 ? 'Search Results' 
-                : 'Featured Institutions'}
+                : 'All Institutions'}
             </h2>
-            <div className="mt-4 md:mt-0">
+            <div className="flex items-center space-x-4">
+              <span className="text-sm text-gray-500">
+                {pagination?.total || 0} institutions found
+              </span>
               <select
                 value={sortBy}
                 onChange={(e) => setSortBy(e.target.value)}
-                className="rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 text-sm"
+                className="rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 text-sm py-1.5"
               >
                 {sortOptions.map((option) => (
                   <option key={option.value} value={option.value}>
@@ -271,52 +263,86 @@ const HomePage = () => {
             </div>
           ) : (
             <>
-              <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-                {contacts.map((institution) => (
-                  <div 
-                    key={institution.id} 
-                    className="group bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden hover:shadow-md transition-all duration-200 cursor-pointer transform hover:-translate-y-1"
-                    onClick={() => navigate(`/contacts/${institution.id}`)}
-                  >
-                    <div className="p-6">
-                      <div className="flex items-start">
-                        <div className="flex-shrink-0 bg-blue-50 p-3 rounded-lg text-blue-600 text-2xl mr-4">
-                          {categories.find(c => c.name === institution.category)?.icon || '🏛️'}
-                        </div>
-                        <div className="flex-1 min-w-0">
-                          <h3 className="text-lg font-semibold text-gray-900 mb-1 truncate">
-                            {institution.name}
-                          </h3>
-                          <p className="text-sm text-gray-600 mb-2 flex items-center">
-                            <FiMapPin className="mr-1 h-4 w-4 flex-shrink-0" />
-                            <span className="truncate">
-                              {[institution.city, institution.country].filter(Boolean).join(', ')}
-                            </span>
-                          </p>
-                          {institution.category && (
-                            <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800">
+              <div className="bg-white shadow-sm rounded-lg border border-gray-200 overflow-hidden">
+                <table className="min-w-full divide-y divide-gray-200">
+                  <thead className="bg-gray-50">
+                    <tr>
+                      <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                        Institution
+                      </th>
+                      <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                        Location
+                      </th>
+                      <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                        Category
+                      </th>
+                      <th scope="col" className="relative px-6 py-3">
+                        <span className="sr-only">View</span>
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody className="bg-white divide-y divide-gray-200">
+                    {contacts.map((institution) => (
+                      <tr 
+                        key={institution.id} 
+                        className="hover:bg-gray-50 cursor-pointer"
+                        onClick={() => navigate(`/contacts/${institution.id}`)}
+                      >
+                        <td className="px-6 py-4 whitespace-nowrap">
+                          <div className="flex items-center">
+                            <div className="flex-shrink-0 h-10 w-10 flex items-center justify-center bg-blue-50 rounded-lg text-blue-600 text-xl mr-4">
+                              {categories.find(c => c.name === institution.category)?.icon || '🏛️'}
+                            </div>
+                            <div>
+                              <div className="text-sm font-medium text-gray-900">{institution.name}</div>
+                              <div className="text-sm text-gray-500">
+                                {institution.website ? (
+                                  <a 
+                                    href={institution.website.startsWith('http') ? institution.website : `https://${institution.website}`} 
+                                    target="_blank" 
+                                    rel="noopener noreferrer"
+                                    className="text-blue-600 hover:text-blue-800"
+                                    onClick={(e) => e.stopPropagation()}
+                                  >
+                                    {institution.website.replace(/^https?:\/\//, '')}
+                                  </a>
+                                ) : 'No website'}
+                              </div>
+                            </div>
+                          </div>
+                        </td>
+                        <td className="px-6 py-4 whitespace-nowrap">
+                          <div className="text-sm text-gray-900">
+                            {institution.city || 'N/A'}
+                          </div>
+                          <div className="text-sm text-gray-500">
+                            {institution.country || 'N/A'}
+                          </div>
+                        </td>
+                        <td className="px-6 py-4 whitespace-nowrap">
+                          {institution.category ? (
+                            <span className="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-blue-100 text-blue-800">
                               {institution.category}
                             </span>
+                          ) : (
+                            <span className="text-sm text-gray-500">Uncategorized</span>
                           )}
-                        </div>
-                      </div>
-                    </div>
-                    <div className="bg-gray-50 px-6 py-3 flex justify-between items-center border-t border-gray-100">
-                      <span className="text-xs text-gray-500">
-                        {institution.updatedAt ? `Last updated: ${new Date(institution.updatedAt).toLocaleDateString()}` : ''}
-                      </span>
-                      <button 
-                        className="text-blue-600 hover:text-blue-800 text-sm font-medium"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          navigate(`/contacts/${institution.id}`);
-                        }}
-                      >
-                        View Details →
-                      </button>
-                    </div>
-                  </div>
-                ))}
+                        </td>
+                        <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+                          <button
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              navigate(`/contacts/${institution.id}`);
+                            }}
+                            className="text-blue-600 hover:text-blue-900"
+                          >
+                            View
+                          </button>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
               </div>
               
               {/* Pagination Controls */}

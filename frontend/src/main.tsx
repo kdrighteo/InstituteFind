@@ -1,9 +1,16 @@
 import React from 'react';
 import ReactDOM from 'react-dom/client';
-import App from './App';
-import './index.css';
+import { createBrowserRouter, RouterProvider } from 'react-router-dom';
 import { QueryClientProvider } from './providers/QueryClientProvider';
-import { BrowserRouter } from 'react-router-dom';
+import App from './App';
+import HomePage from './pages/HomePage';
+import ContactsPage from './pages/contacts/ContactsPage';
+import ContactDetailsPage from './pages/contacts/ContactDetailsPage';
+import CreateContactPage from './pages/contacts/CreateContactPage';
+import EditContactPage from './pages/contacts/EditContactPage';
+import HistoryPage from './pages/HistoryPage';
+import NotFoundPage from './pages/NotFoundPage';
+import './index.css';
 
 // Add ethereum to the window interface
 declare global {
@@ -46,12 +53,90 @@ if (typeof window !== 'undefined') {
   }
 }
 
-ReactDOM.createRoot(document.getElementById('root')!).render(
-  <React.StrictMode>
-    <BrowserRouter>
+// Configure the router with breadcrumb information
+const router = createBrowserRouter([
+  {
+    path: '/',
+    element: (
       <QueryClientProvider>
         <App />
       </QueryClientProvider>
-    </BrowserRouter>
+    ),
+    errorElement: <NotFoundPage />,
+    handle: {
+      crumb: () => ({ label: 'Home', path: '/' }),
+    },
+    children: [
+      {
+        index: true,
+        element: <HomePage />,
+        handle: {
+          crumb: () => ({ label: 'Home' }),
+        },
+      },
+      {
+        path: 'contacts',
+        handle: {
+          crumb: () => ({ label: 'Contacts', path: '/contacts' }),
+        },
+        children: [
+          {
+            index: true,
+            element: <ContactsPage />,
+            handle: {
+              crumb: () => ({ label: 'All Contacts' }),
+            },
+          },
+          {
+            path: 'new',
+            element: <CreateContactPage />,
+            handle: {
+              crumb: () => ({ label: 'New Contact' }),
+            },
+          },
+          {
+            path: ':id',
+            element: <ContactDetailsPage />,
+            handle: {
+              crumb: (data: any) => ({
+                label: data?.contact?.name || 'Contact Details',
+                path: `/contacts/${data?.contact?.id}`,
+              }),
+            },
+            loader: async ({ params }) => {
+              // You would typically fetch the contact data here
+              return { contact: { id: params.id, name: 'Contact Name' } };
+            },
+          },
+          {
+            path: ':id/edit',
+            element: <EditContactPage />,
+            handle: {
+              crumb: (data: any) => ({
+                label: `Edit ${data?.contact?.name || 'Contact'}`,
+              }),
+            },
+            loader: async ({ params }) => {
+              // You would typically fetch the contact data here
+              return { contact: { id: params.id, name: 'Contact Name' } };
+            },
+          },
+        ],
+      },
+      {
+        path: 'history',
+        element: <HistoryPage />,
+        handle: {
+          crumb: () => ({ label: 'History', path: '/history' }),
+        },
+      },
+    ],
+  },
+]);
+
+// Render the app
+ReactDOM.createRoot(document.getElementById('root')!).render(
+  <React.StrictMode>
+    <RouterProvider router={router} />
   </React.StrictMode>
 );

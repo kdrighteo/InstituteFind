@@ -1,5 +1,6 @@
 import { sequelize } from '../src/config/database';
 import { Contact } from '../src/models/contact.model';
+import { africanInstitutions } from '../src/scripts/africanInstitutions';
 import dotenv from 'dotenv';
 
 dotenv.config();
@@ -523,18 +524,43 @@ const generateContacts = () => {
   return contacts;
 };
 
+// Process and format the African institutions data
+const processInstitutions = (institutions: any[]) => {
+  return institutions.map(institution => ({
+    name: institution.name,
+    category: institution.category,
+    city: institution.city || 'Unknown',
+    country: institution.country,
+    phoneNumber: institution.phoneNumber || null,
+    emailAddress: institution.emailAddress || null,
+    website: institution.website || null,
+    physicalAddress: institution.physicalAddress || null,
+    notes: institution.notes || `${institution.name} is a ${institution.category} institution in ${institution.city}, ${institution.country}.`
+  }));
+};
+
 const seedDatabase = async () => {
   try {
     // Sync database
     await sequelize.sync({ force: true });
     console.log('Database synced');
 
-    // Generate contacts
-    const contacts = generateContacts();
+    // Generate contacts from company data
+    const companyContacts = generateContacts();
+    
+    // Process African institutions data
+    const institutionContacts = processInstitutions(africanInstitutions);
+    
+    // Combine both data sources
+    const allContacts = [...companyContacts, ...institutionContacts];
+    
+    // Shuffle the array to mix the data sources
+    const shuffledContacts = allContacts.sort(() => Math.random() - 0.5);
     
     // Create contacts one by one to ensure proper model validation
     const createdContacts: Contact[] = [];
-    for (const contact of contacts) {
+    
+    for (const contact of shuffledContacts) {
       try {
         const created = await Contact.create({
           name: contact.name,
