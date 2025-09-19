@@ -1,20 +1,73 @@
+/**
+ * Database Seeding Script
+ * 
+ * This script populates the database with initial data including:
+ * - Sample companies from various African countries
+ * - Curated list of African institutions
+ * - Randomly generated contact information
+ * 
+ * Usage:
+ *   npx ts-node scripts/seed.ts
+ * 
+ * Environment Variables:
+ *   - NODE_ENV: Set to 'development' or 'production'
+ *   - DATABASE_URL: Database connection string
+ */
+
 import { sequelize } from '../src/config/database';
 import { Contact } from '../src/models/contact.model';
 import { africanInstitutions } from '../src/scripts/africanInstitutions';
 import dotenv from 'dotenv';
+import { QueryTypes, Model } from 'sequelize';
+import logger from '../src/utils/logger';
+
+// Define the type for contact creation attributes
+type ContactAttributes = {
+  name: string;
+  category: string;
+  city?: string | null;
+  country?: string | null;
+  phoneNumber?: string | null;
+  emailAddress?: string | null;
+  website?: string | null;
+  physicalAddress?: string | null;
+  notes?: string | null;
+};
 
 dotenv.config();
 
-// Define types for our data structure
+// Configure logging
+const log = logger.child({ module: 'seed' });
+
+/**
+ * Type definitions for company data
+ */
 interface CompanyDetails {
+  /** Company/Institution name */
   name: string;
+  
+  /** Business category */
   category: string;
+  
+  /** City where the company is located */
   city?: string;
+  
+  /** Country where the company is located */
   country?: string;
+  
+  /** Contact phone number */
   phoneNumber?: string;
+  
+  /** Contact email address */
   emailAddress?: string;
+  
+  /** Company website URL */
   website?: string;
+  
+  /** Physical address */
   physicalAddress?: string;
+  
+  /** Additional notes */
   notes?: string;
 }
 
@@ -539,16 +592,33 @@ const processInstitutions = (institutions: any[]) => {
   }));
 };
 
+/**
+ * Main function to seed the database with initial data
+ */
 const seedDatabase = async () => {
   try {
-    // Sync database
-    await sequelize.sync({ force: true });
-    console.log('Database synced');
+    log.info('Starting database seeding...');
+    
+    // Check if we're in production
+    if (process.env.NODE_ENV === 'production') {
+      const count = await Contact.count();
+      if (count > 0) {
+        log.warn('Production database already has data. Aborting seed.');
+        return;
+      }
+    }
 
-    // Generate contacts from company data
+    // Sync database
+    log.info('Syncing database...');
+    await sequelize.sync({ force: process.env.NODE_ENV !== 'production' });
+    log.info('Database synced');
+
+    // Generate and import company contacts
+    log.info('Generating company contacts...');
     const companyContacts = generateContacts();
     
     // Process African institutions data
+    log.info('Processing African institutions...');
     const institutionContacts = processInstitutions(africanInstitutions);
     
     // Combine both data sources
@@ -558,32 +628,58 @@ const seedDatabase = async () => {
     const shuffledContacts = allContacts.sort(() => Math.random() - 0.5);
     
     // Create contacts one by one to ensure proper model validation
-    const createdContacts: Contact[] = [];
+    let createdCount = 0;
+    const totalContacts = shuffledContacts.length;
     
-    for (const contact of shuffledContacts) {
-      try {
-        const created = await Contact.create({
-          name: contact.name,
-          category: contact.category,
-          city: contact.city,
-          country: contact.country,
-          phoneNumber: contact.phoneNumber || null,
-          emailAddress: contact.emailAddress || null,
-          website: contact.website || null,
-          physicalAddress: contact.physicalAddress || null,
-          notes: contact.notes || null
-        } as any);
-        createdContacts.push(created);
-      } catch (error) {
-        console.error(`Error creating contact ${contact.name}:`, error);
-      }
+    log.info(`Importing ${totalContacts} contacts...`);
+    
+    // Process in smaller batches to avoid memory issues
+    const BATCH_SIZE = 10;
+    
+    for (let i = 0; i < totalContacts; i += BATCH_SIZE) {
+      const batch = shuffledContacts.slice(i, i + BATCH_SIZE);
+      
+      await sequelize.transaction(async (t) => {
+        for (const contact of batch) {
+          try {
+            // Create the contact directly with type assertion
+            await Contact.create({
+              name: contact.name,
+              category: contact.category,
+              city: contact.city || null,
+              country: contact.country || null,
+              phoneNumber: contact.phoneNumber || null,
+              emailAddress: contact.emailAddress || null,
+              website: contact.website || null,
+              physicalAddress: contact.physicalAddress || null,
+              notes: contact.notes || null,
+            } as any, { transaction: t });
+            
+            createdCount++;
+            if (createdCount % 10 === 0) {
+              log.info(`Imported ${createdCount}/${totalContacts} contacts`);
+            }
+          } catch (error) {
+            log.error(`Error creating contact ${contact.name}:`, error);
+            // Continue with the next contact even if one fails
+          }
+        }
+      });
+      
+      log.info(`Processed batch ${Math.floor(i / BATCH_SIZE) + 1}/${Math.ceil(totalContacts / BATCH_SIZE)}`);
     }
     
-    console.log(`Successfully seeded ${createdContacts.length} contacts`);
+    log.info(`✅ Successfully seeded database with ${createdCount} contacts`);
   } catch (error) {
-    console.error('Error seeding database:', error);
+    log.error('❌ Error seeding database:', error);
+    process.exit(1);
   } finally {
-    await sequelize.close();
+    try {
+      await sequelize.close();
+      log.info('Database connection closed');
+    } catch (closeError) {
+      log.error('Error closing database connection:', closeError);
+    }
     process.exit(0);
   }
 };

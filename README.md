@@ -10,10 +10,76 @@ A comprehensive database of institutions across Africa with AI-powered search ca
 - **Scalable**: Designed to handle large datasets efficiently.
 - **Modern Tech Stack**: Built with Python, FastAPI, SQLAlchemy, and TypeScript.
 
+## Project Structure
+
+```
+instituteFind/
+├── backend/                     # Backend server
+│   ├── src/                    # Source code
+│   │   ├── config/             # Configuration files
+│   │   ├── controllers/        # Request handlers
+│   │   ├── models/             # Database models
+│   │   ├── routes/             # API routes
+│   │   └── services/           # Business logic
+│   ├── scripts/                # Database scripts
+│   │   ├── import_africa_contacts.py  # Import contacts from data sources
+│   │   └── seed.ts             # Database seeding script
+│   └── database.sqlite         # SQLite database file
+├── frontend/                   # Frontend application
+│   ├── public/                 # Static files
+│   └── src/                    # Source code
+│       ├── api/                # API clients
+│       ├── components/         # Reusable components
+│       ├── pages/              # Page components
+│       └── App.tsx             # Main application component
+├── cleanup.sh                  # Project cleanup script
+└── README.md                   # This file
+```
+
+## Scripts Documentation
+
+### `backend/scripts/import_africa_contacts.py`
+
+Imports contacts from various African countries into the SQLite database.
+
+**Usage:**
+```bash
+cd backend
+python -m scripts.import_africa_contacts
+```
+
+**Features:**
+- Handles data transformation and validation
+- Checks for duplicates before importing
+- Provides detailed logging to `contact_import.log`
+
+### `backend/scripts/seed.ts`
+
+Seeds the database with initial data. This script is typically used during development.
+
+**Usage:**
+```bash
+cd backend
+npx ts-node scripts/seed.ts
+```
+
+### `cleanup.sh`
+
+Cleans up temporary files, cache, and build artifacts.
+
+**Usage:**
+```bash
+# Basic cleanup
+./cleanup.sh
+
+# Deep clean (including node_modules)
+./cleanup.sh --deep
+```
+
 ## Prerequisites
 
 - Python 3.8+
-- PostgreSQL
+- PostgreSQL (or SQLite for development)
 - Node.js 14+
 - npm or yarn
 - OpenAI API key (for AI search functionality)
